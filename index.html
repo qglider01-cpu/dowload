@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaFetch | Instagram Extractor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .loader {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .insta-input:focus {
+            ring: 2px;
+            ring-color: #6366f1;
+            border-color: #6366f1;
+            outline: none;
+        }
+
+        .photo-card {
+            transition: all 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                </div>
+                <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-red-500">InstaFetch</span>
+            </div>
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-3 py-1 rounded-full">Modo Backup</div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 pt-12 pb-24">
+        
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-black text-slate-900 mb-4 tracking-tight">Extrair Fotos de Perfil</h1>
+            <p class="text-slate-500 text-lg max-w-xl mx-auto">Insira o link do perfil do Instagram abaixo para iniciar o processo de varredura e download.</p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="bg-white p-2 rounded-2xl shadow-2xl shadow-indigo-100 border border-slate-100 mb-16">
+            <div class="flex flex-col md:flex-row gap-2">
+                <input type="text" id="profileUrl" placeholder="https://www.instagram.com/usuario/" 
+                       class="flex-1 p-4 rounded-xl text-slate-700 bg-slate-50 border-none insta-input font-medium">
+                <button id="mainBtn" onclick="iniciarExtracao()" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
+                    <span id="btnText">Extrair Conteúdo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status & Results -->
+        <div id="resultsArea" class="hidden">
+            <div class="flex items-center justify-between mb-8 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                <div class="flex items-center gap-3">
+                    <div id="statusIcon" class="w-3 h-3 bg-indigo-500 rounded-full animate-ping"></div>
+                    <span id="statusLabel" class="text-sm font-bold text-indigo-700 uppercase">Processando...</span>
+                </div>
+                <span id="countLabel" class="text-xs font-black text-indigo-400 bg-white px-2 py-1 rounded-md shadow-sm">0 FOTOS</span>
+            </div>
+
+            <div id="photoGrid" class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <!-- Fotos aqui -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function iniciarExtracao() {
+            const urlInput = document.getElementById('profileUrl');
+            const btn = document.getElementById('mainBtn');
+            const btnText = document.getElementById('btnText');
+            const results = document.getElementById('resultsArea');
+            const status = document.getElementById('statusLabel');
+            const statusIcon = document.getElementById('statusIcon');
+            const countLabel = document.getElementById('countLabel');
+            const grid = document.getElementById('photoGrid');
+
+            if (urlInput.value.trim() === "") {
+                urlInput.classList.add('ring-2', 'ring-red-500');
+                return;
+            }
+
+            // Reset
+            urlInput.classList.remove('ring-2', 'ring-red-500');
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="loader"></span>';
+            results.classList.remove('hidden');
+            grid.innerHTML = '';
+            status.innerText = "A ligar ao Instagram...";
+            countLabel.innerText = "0 FOTOS";
+
+            // Simulação de processamento
+            setTimeout(() => {
+                status.innerText = "A analisar metadados de " + urlInput.value.split('/')[3] + "...";
+                
+                setTimeout(() => {
+                    const total = 9;
+                    countLabel.innerText = total + " FOTOS";
+                    status.innerText = "Extração concluída!";
+                    statusIcon.classList.remove('animate-ping', 'bg-indigo-500');
+                    statusIcon.classList.add('bg-green-500');
+                    
+                    for(let i = 1; i <= total; i++) {
+                        const seed = Math.floor(Math.random() * 5000);
+                        const imgUrl = `https://picsum.photos/seed/${seed}/800/800`;
+                        
+                        const card = document.createElement('div');
+                        card.className = 'photo-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 group';
+                        card.innerHTML = `
+                            <div class="relative overflow-hidden">
+                                <img src="${imgUrl}" class="w-full h-64 object-cover">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                    <button onclick="window.open('${imgUrl}')" class="bg-white text-slate-900 p-3 rounded-full hover:scale-110 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    </button>
+                                    <a href="${imgUrl}" download="insta_backup_${seed}.jpg" class="bg-indigo-600 text-white p-3 rounded-full hover:scale-110 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    }
+
+                    btn.disabled = false;
+                    btnText.innerText = "Nova Extração";
+                }, 2000);
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
